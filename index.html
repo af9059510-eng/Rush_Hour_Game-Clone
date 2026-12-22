@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rush Hour - HTML5</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; user-select: none; }
+    body { margin: 0; background-color: #1e272e; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; }
+
+    /* Contenedor principal adaptado a móvil y PC */
+    #contenedor-juego { width: 100%; max-width: 450px; height: 100vh; max-height: 800px; background: #2f3640; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+    /* Sistema de pantallas */
+    .pantalla { width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    .pantalla.activa { display: flex; }
+
+    /* Menú de inicio */
+    h1 { font-size: 3rem; margin-bottom: 40px; text-align: center; color: #ff4757; text-transform: uppercase; letter-spacing: 3px; text-shadow: 2px 2px 0px #000; }
+    .btn { width: 80%; max-width: 260px; padding: 15px; margin: 10px 0; font-size: 1.2rem; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; transition: transform 0.1s; }
+    .btn:active { transform: scale(0.95); }
+    .btn-jugar { background-color: #2ed573; color: #1e272e; }
+    .btn-niveles { background-color: #ffa502; color: #1e272e; }
+
+    /* Selector de niveles */
+    .header-selector { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; align-self: flex-start; }
+    .grid-niveles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; flex-grow: 1; align-content: center; }
+    .btn-nivel { aspect-ratio: 1; font-size: 1.2rem; font-weight: bold; border: none; border-radius: 8px; background: #57606f; color: white; cursor: pointer; }
+    .btn-nivel.desbloqueado { background: #1e90ff; }
+    .btn-nivel.bloqueado { background: #2f3542; color: #747d8c; cursor: not-allowed; border: 1px solid #57606f; }
+    .paginacion { display: flex; gap: 20px; align-items: center; margin-top: 20px; }
+
+    /* Pantalla de Juego (Placeholder para el tablero) */
+    #tablero-placeholder { width: 320px; height: 320px; background: #353b48; border: 6px solid #718093; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 20px 0; }
+    .btn-reset {  max-width: 60px; padding: 5px 15px; margin: 0px 10px; font-size: 1.2rem; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; transition: transform 0.1s; }
+    .btn-simple { padding: 5px 15px; margin: 0px 10px; border: none; border-radius: 10px; cursor: pointer; transition: transform 0.1s; }
+
+    /* Marcador en partida y estrellas en selector */
+    .info-partida { display: flex; gap: 20px; font-size: 1.1rem; color: #dcdde1; margin-bottom: 10px; }
+    .btn-nivel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .estrellas-mini { font-size: 0.75rem; letter-spacing: 1px; }
+
+  </style>
+  <link  rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="contenedor-juego">
+
+  <!-- 1. MENÚ DE INICIO -->
+  <div id="menu-inicio" class="pantalla activa">
+    <h1>Rush Hour</h1>
+    <button class="btn btn-jugar" onclick="jugarUltimoNivel()">JUGAR</button>
+    <button class="btn btn-niveles" onclick="abrirSelector()">NIVELES</button>
+  </div>
+
+  <!-- 2. SELECTOR DE NIVELES -->
+  <div id="selector-niveles" class="pantalla">
+    <div class="header-selector">
+      <button class="btn-simple" onclick="cambiarPantalla('menu-inicio')">⬅ Volver</button>
+      <h2>Selecciona Nivel</h2>
+      <div style="width: 60px;"></div>
+    </div>
+    
+    <div id="grid-niveles" class="grid-niveles"></div>
+
+    <div class="paginacion">
+      <button id="btn-prev" class="btn-simple" onclick="cambiarPagina(-1)">◀ Anterior</button>
+      <span id="texto-pagina">1 / 5</span>
+      <button id="btn-next" class="btn-simple" onclick="cambiarPagina(1)">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <!-- 3. PANTALLA DE JUEGO -->
+  <div id="pantalla-juego" class="pantalla">
+    <div class="header-selector">
+      <button  class="btn-simple" onclick="abrirSelector()">⬅ Niveles</button>
+      <h2 id="titulo-nivel">Nivel 1</h2>
+      <button class="btn-reset" onclick="reiniciarNivel()">↻</button>
+    </div>
+    <div class="info-partida">
+        <span>Movimientos: <strong id="texto-movimientos">0</strong></span>
+        <span>Meta: <strong id="texto-meta">0</strong> ⭐</span>
+    </div>
+
+    <canvas id="canvas-juego" width="330" height="330" style="background: #353b48; border: 6px solid #718093; border-radius: 8px; touch-action: none;"></canvas>
+
+    <!--<div id="tablero-placeholder">
+      <p>Aquí va tu tablero 6x6</p>
+      <button class="btn btn-jugar" onclick="completarNivelSimulado()">Simular Victoria</button>
+    </div>-->
+    
+  </div>
+
+  <!-- MODAL DE VICTORIA -->
+  <div id="modal-victoria" class="modal-overlay">
+    <div class="modal-tarjeta">
+      <h2>¡Nivel Completado!</h2>
+      <div id="modal-estrellas" class="modal-estrellas"></div>
+      <p id="modal-resumen" class="modal-resumen"></p>
+      <div class="modal-botones">
+        <button class="btn-modal btn-repetir" onclick="repetirDesdeModal()">↻ Repetir</button>
+        <button id="btn-siguiente-nivel" class="btn-modal btn-siguiente" onclick="siguienteDesdeModal()">Siguiente ➔</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Configuración general
+  const TOTAL_NIVELES = 100;
+  const NIVELES_POR_PAGINA = 20;
+  let paginaActual = 0;
+  let nivelActual = 1;
+
+  // Cargar progreso guardado (por defecto empieza en el nivel 1)
+  let nivelMaximoDesbloqueado = parseInt(localStorage.getItem('rushHour_progreso')) || 1;
+
+  // Cambiar entre las 3 pantallas
+  function cambiarPantalla(idPantalla) {
+    document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+    document.getElementById(idPantalla).classList.add('activa');
+  }
+
+  // Botón JUGAR del menú principal
+  function jugarUltimoNivel() {
+    iniciarNivel(nivelMaximoDesbloqueado);
+  }
+
+  // Botón NIVELES del menú principal
+  function abrirSelector() {
+    paginaActual = Math.floor((nivelMaximoDesbloqueado - 1) / NIVELES_POR_PAGINA);
+    renderizarNiveles();
+    cambiarPantalla('selector-niveles');
+  }
+
+  // Dibujar los 20 botones de la página actual
+  function renderizarNiveles() {
+    const grid = document.getElementById('grid-niveles');
+    grid.innerHTML = '';
+
+    const inicio = paginaActual * NIVELES_POR_PAGINA + 1;
+    const fin = Math.min(inicio + NIVELES_POR_PAGINA - 1, TOTAL_NIVELES);
+
+    for (let i = inicio; i <= fin; i++) {
+      const btn = document.createElement('button');
+      btn.textContent = i;
+      btn.classList.add('btn-nivel');
+
+      if (i <= nivelMaximoDesbloqueado) {
+        btn.classList.add('desbloqueado');
+        btn.onclick = () => iniciarNivel(i);
+      } else {
+        btn.classList.add('bloqueado');
+        btn.textContent = '🔒';
+      }
+      grid.appendChild(btn);
+    }
+
+    // Actualizar textos y botones de paginación
+    const totalPaginas = Math.ceil(TOTAL_NIVELES / NIVELES_POR_PAGINA);
+    document.getElementById('texto-pagina').textContent = `${paginaActual + 1} / ${totalPaginas}`;
+    document.getElementById('btn-prev').disabled = paginaActual === 0;
+    document.getElementById('btn-next').disabled = paginaActual === totalPaginas - 1;
+  }
+
+  function cambiarPagina(direccion) {
+    paginaActual += direccion;
+    renderizarNiveles();
+  }
+
+  // Cargar la partida
+  function iniciarNivel(numero) {
+    nivelActual = numero;
+    document.getElementById('titulo-nivel').textContent = `Nivel ${nivelActual}`;
+    cambiarPantalla('pantalla-juego');
+    // Aquí llamaremos más adelante a la función que dibuja los autos del nivel
+  }
+
+  function reiniciarNivel() {
+    iniciarNivel(nivelActual);
+  }
+
+  // Función temporal para probar que se desbloquean los niveles
+  function completarNivelSimulado() {
+    if (nivelActual === nivelMaximoDesbloqueado && nivelMaximoDesbloqueado < TOTAL_NIVELES) {
+      nivelMaximoDesbloqueado++;
+      localStorage.setItem('rushHour_progreso', nivelMaximoDesbloqueado);
+    }
+    if (nivelActual < TOTAL_NIVELES) {
+      iniciarNivel(nivelActual + 1);
+    } else {
+      alert('¡Completaste los 100 niveles!');
+      abrirSelector();
+    }
+  }
+</script>
+
+<script src="niveles.js"></script>
+<script src="juego.js"></script>
+
+</body>
+</html>
