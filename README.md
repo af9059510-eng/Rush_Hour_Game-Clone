@@ -2,7 +2,7 @@
 
 Un clon web del clásico juego de mesa y lógica **Rush Hour**, desarrollado desde cero utilizando tecnologías web estándar. El objetivo es simple: desliza los autos y camiones que bloquean el camino para abrirle paso al auto rojo hacia la salida.
 
-🎮 **[Jugar ahora en vivo (GitHub Pages)](https://github.io/actualizarLuego)** 
+🎮 **[Jugar ahora en vivo (GitHub Pages)](https://af9059510-eng.github.io/Rush_Hour_Game-Clone/index.html)** 
 
 ---
 
