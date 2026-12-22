@@ -1,0 +1,85 @@
+/* Estilos del Modal de Victoria */
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 20, 25, 0.85);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  backdrop-filter: blur(3px);
+}
+.modal-overlay.activo {
+  display: flex;
+}
+.modal-tarjeta {
+  background: #2f3640;
+  border: 3px solid #718093;
+  border-radius: 16px;
+  padding: 25px 20px;
+  width: 85%;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+  animation: popEntrada 0.25s ease-out;
+}
+.modal-tarjeta h2 {
+  margin: 0 0 15px 0;
+  color: #2ed573;
+  font-size: 1.6rem;
+}
+.modal-estrellas {
+  font-size: 2.8rem;
+  margin: 15px 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.estrella-animada {
+  display: inline-block;
+  opacity: 0;
+  transform: scale(0.2);
+  animation: popEstrella 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+.modal-resumen {
+  color: #dcdde1;
+  font-size: 1rem;
+  margin-bottom: 22px;
+}
+.modal-botones {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.btn-modal {
+  flex: 1;
+  padding: 12px;
+  font-size: 1rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.btn-modal:active {
+  transform: scale(0.95);
+}
+.btn-repetir {
+  background-color: #ffa502;
+  color: #1e272e;
+}
+.btn-siguiente {
+  background-color: #2ed573;
+  color: #1e272e;
+}
+
+@keyframes popEntrada {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes popEstrella {
+  to { opacity: 1; transform: scale(1); }
+}
